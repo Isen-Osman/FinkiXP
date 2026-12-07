@@ -25,13 +25,16 @@ public class SubjectController {
     }
 
     @GetMapping
-    public List<DisplaySubjectDto> findAll() {
-        return applicationService.findAll();
+    public List<DisplaySubjectDto> findAll(@AuthenticationPrincipal UserDetails userDetails) {
+        return applicationService.findAll(usernameOf(userDetails));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<DisplaySubjectDto> findById(@PathVariable Long id) {
-        return applicationService.findById(id).map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<DisplaySubjectDto> findById(@PathVariable Long id,
+                                                      @AuthenticationPrincipal UserDetails userDetails) {
+        return applicationService.findById(id, usernameOf(userDetails))
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping("/add")
@@ -71,4 +74,7 @@ public class SubjectController {
         return ResponseEntity.ok(results);
     }
 
+    private String usernameOf(UserDetails userDetails) {
+        return userDetails != null ? userDetails.getUsername() : null;
+    }
 }

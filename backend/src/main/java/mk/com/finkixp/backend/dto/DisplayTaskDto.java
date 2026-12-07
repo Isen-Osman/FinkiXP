@@ -4,6 +4,7 @@ import mk.com.finkixp.backend.model.domain.Task;
 import mk.com.finkixp.backend.model.enums.Difficulty;
 
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public record DisplayTaskDto(
@@ -18,11 +19,15 @@ public record DisplayTaskDto(
 
 ) {
     public static DisplayTaskDto fromUser(Task task) {
+        return from(task, task.isCompleted());
+    }
+
+    public static DisplayTaskDto from(Task task, boolean completed) {
         return new DisplayTaskDto(
                 task.getId(),
                 task.getName(),
                 task.getDescription(),
-                task.isCompleted(),
+                completed,
                 task.getSubject().getName(),
                 task.getDifficulty(),
                 task.getXp()
@@ -34,6 +39,15 @@ public record DisplayTaskDto(
             return List.of();
         }
         return tasks.stream().map(DisplayTaskDto::fromUser).collect(Collectors.toList());
+    }
+
+    public static List<DisplayTaskDto> fromTasks(List<Task> tasks, Set<Long> completedTaskIds) {
+        if (tasks == null) {
+            return List.of();
+        }
+        return tasks.stream()
+                .map(task -> from(task, completedTaskIds.contains(task.getId())))
+                .collect(Collectors.toList());
     }
 
     public static Task toTask(Task task) {

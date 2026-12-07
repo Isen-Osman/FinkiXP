@@ -8,8 +8,10 @@ import mk.com.finkixp.backend.repository.TaskRepository;
 import mk.com.finkixp.backend.repository.UserRepository;
 import mk.com.finkixp.backend.repository.CompletedTaskRepository;
 import mk.com.finkixp.backend.service.domain.TaskService;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -69,8 +71,8 @@ public class TaskServiceImpl implements TaskService {
             throw new RuntimeException("Task has no user assigned!");
         }
 
-        if (task.isCompleted()) {
-            throw new RuntimeException("Task already completed");
+        if (completedTaskRepository.existsByUserAndTask(user, task)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Task already completed");
         }
 
         CompletedTask completedTask = new CompletedTask();
@@ -94,9 +96,6 @@ public class TaskServiceImpl implements TaskService {
         user.setLevel(level);
         user.setXpPoints(xp);
         userRepository.save(user);
-
-        task.setCompleted(true);
-        taskRepository.save(task);
 
         return task;
     }
