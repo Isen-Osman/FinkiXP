@@ -51,12 +51,8 @@ public class QuizController {
             @AuthenticationPrincipal UserDetails userDetails
     ) {
         requireAdmin(userDetails);
-        try {
-            quizService.saveQuiz(taskId, questions);
-            return ResponseEntity.ok().build();
-        } catch (IllegalArgumentException exception) {
-            return ResponseEntity.badRequest().build();
-        }
+        quizService.saveQuiz(taskId, questions);
+        return ResponseEntity.ok().build();
     }
 
     @PostMapping("/submit")
@@ -69,13 +65,7 @@ public class QuizController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         User user = userService.findByUsername(userDetails.getUsername());
-        try {
-            return ResponseEntity.ok(quizService.submit(taskId, user, submitQuizDto));
-        } catch (IllegalStateException exception) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        } catch (IllegalArgumentException exception) {
-            return ResponseEntity.badRequest().build();
-        }
+        return ResponseEntity.ok(quizService.submit(taskId, user, submitQuizDto));
     }
 
     private void requireAdmin(UserDetails userDetails) {

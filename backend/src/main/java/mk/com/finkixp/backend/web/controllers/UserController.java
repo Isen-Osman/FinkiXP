@@ -2,9 +2,7 @@ package mk.com.finkixp.backend.web.controllers;
 
 import mk.com.finkixp.backend.dto.*;
 import mk.com.finkixp.backend.model.domain.User;
-import mk.com.finkixp.backend.model.exception.InvalidArgumentsException;
 import mk.com.finkixp.backend.model.exception.InvalidUserCredentialsException;
-import mk.com.finkixp.backend.model.exception.PasswordsDoNotMatchException;
 import mk.com.finkixp.backend.repository.UserRepository;
 import mk.com.finkixp.backend.service.application.UserApplicationService;
 import mk.com.finkixp.backend.service.domain.UserService;
@@ -31,24 +29,16 @@ public class UserController {
 
     @PostMapping("/register")
     public ResponseEntity<DisplayUserDto> register(@RequestBody CreateUserDto createUserDto) {
-        try {
-            return userApplicationService.register(createUserDto)
-                    .map(ResponseEntity::ok)
-                    .orElse(ResponseEntity.notFound().build());
-        } catch (InvalidArgumentsException | PasswordsDoNotMatchException exception) {
-            return ResponseEntity.badRequest().build();
-        }
+        return userApplicationService.register(createUserDto)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponseDto> login(@RequestBody LoginUserDto loginUserDto) {
-        try {
-            return userApplicationService.login(loginUserDto)
-                    .map(ResponseEntity::ok)
-                    .orElseThrow(InvalidUserCredentialsException::new);
-        } catch (InvalidUserCredentialsException e) {
-            return ResponseEntity.notFound().build();
-        }
+        return userApplicationService.login(loginUserDto)
+                .map(ResponseEntity::ok)
+                .orElseThrow(InvalidUserCredentialsException::new);
     }
 
     @GetMapping("/me")
