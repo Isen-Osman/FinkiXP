@@ -1,5 +1,5 @@
 import React from 'react';
-import {useParams} from "react-router";
+import {useParams, useNavigate} from "react-router";
 import useSubjectDetails from "../../../../hooks/useSubjectDetails.js";
 import {FaGraduationCap, FaRegStar, FaBook, FaRegListAlt} from "react-icons/fa";
 import {MdOutlineDescription} from "react-icons/md";
@@ -13,6 +13,7 @@ const breadcrumbItems = [
 
 const SubjectDetails = () => {
     const {id} = useParams();
+    const navigate = useNavigate();
     const {subject, tasks, loading} = useSubjectDetails(id);
 
     if (loading) {
@@ -26,6 +27,9 @@ const SubjectDetails = () => {
     if (!subject) {
         return <div className="text-center text-gray-500 py-20">Subject not found.</div>;
     }
+
+    const totalPoints = (tasks ?? []).reduce((sum, task) => sum + (task.xp ?? 0), 0);
+    const completedTasks = (tasks ?? []).filter((task) => task.completed).length;
 
     return (
         <div className="my-5 mb-10">
@@ -48,12 +52,12 @@ const SubjectDetails = () => {
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <div className="bg-blue-50 rounded-2xl p-6 text-center">
                             <FaRegStar className="text-blue-600 text-2xl mx-auto mb-2"/>
-                            <div className="text-2xl font-bold text-blue-700">{subject.totalPoints || 0}</div>
+                            <div className="text-2xl font-bold text-blue-700">{totalPoints}</div>
                             <div className="text-sm text-blue-600">Вкупно XP</div>
                         </div>
                         <div className="bg-green-50 rounded-2xl p-6 text-center">
                             <FaBook className="text-green-600 text-2xl mx-auto mb-2"/>
-                            <div className="text-2xl font-bold text-green-700">{subject.completedTasks || 0}</div>
+                            <div className="text-2xl font-bold text-green-700">{completedTasks}</div>
                             <div className="text-sm text-green-600">Завршени задачи</div>
                         </div>
                         <div className="bg-purple-50 rounded-2xl p-6 text-center">
@@ -75,7 +79,8 @@ const SubjectDetails = () => {
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                             {tasks.map((task) => (
                                 <div key={task.id}
-                                     className="bg-white/60 backdrop-blur-md rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 border border-white/40 hover:scale-105">
+                                     onClick={() => navigate(`/tasks/${task.id}`)}
+                                     className="bg-white/60 backdrop-blur-md rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 border border-white/40 hover:scale-105 cursor-pointer">
                                     <div className="flex items-start justify-between mb-4">
                                         <div className="flex-1">
                                             <h3 className="text-lg font-semibold text-gray-900 mb-2 line-clamp-2">
@@ -91,11 +96,11 @@ const SubjectDetails = () => {
                                         <div className="flex items-center gap-2">
                                             <span
                                                 className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
-                                                {task.points} XP
+                                                {task.xp ?? 0} XP
                                             </span>
                                             <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                                                task.difficulty === 'Easy' ? 'bg-green-100 text-green-700' :
-                                                    task.difficulty === 'Medium' ? 'bg-yellow-100 text-yellow-700' :
+                                                task.difficulty === 'EASY' ? 'bg-green-100 text-green-700' :
+                                                    task.difficulty === 'MEDIUM' ? 'bg-yellow-100 text-yellow-700' :
                                                         'bg-red-100 text-red-700'
                                             }`}>
                                                 {task.difficulty}
