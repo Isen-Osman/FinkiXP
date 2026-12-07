@@ -1,11 +1,14 @@
 package mk.com.finkixp.backend.config.init;
 
 import jakarta.annotation.PostConstruct;
+import mk.com.finkixp.backend.model.domain.Question;
+import mk.com.finkixp.backend.model.domain.QuestionOption;
 import mk.com.finkixp.backend.model.domain.Subject;
 import mk.com.finkixp.backend.model.domain.Task;
 import mk.com.finkixp.backend.model.domain.User;
 import mk.com.finkixp.backend.model.enums.Difficulty;
 import mk.com.finkixp.backend.model.enums.Role;
+import mk.com.finkixp.backend.repository.QuestionRepository;
 import mk.com.finkixp.backend.repository.SubjectRepository;
 import mk.com.finkixp.backend.repository.TaskRepository;
 import mk.com.finkixp.backend.repository.UserRepository;
@@ -21,19 +24,30 @@ public class DataInitializer {
     private final PasswordEncoder passwordEncoder;
     private final SubjectRepository subjectRepository;
     private final TaskRepository taskRepository;
+    private final QuestionRepository questionRepository;
 
     public DataInitializer(
             UserRepository userRepository,
-            PasswordEncoder passwordEncoder, SubjectRepository subjectRepository, TaskRepository taskRepository
+            PasswordEncoder passwordEncoder,
+            SubjectRepository subjectRepository,
+            TaskRepository taskRepository,
+            QuestionRepository questionRepository
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.subjectRepository = subjectRepository;
         this.taskRepository = taskRepository;
+        this.questionRepository = questionRepository;
     }
 
     @PostConstruct
     public void init() {
+        User admin = seedUsers();
+        seedSubjectsAndTasks(admin);
+        seedQuizzes();
+    }
+
+    private User seedUsers() {
         User admin = createUserIfMissing(new User(
                 "admin",
                 passwordEncoder.encode("admin"),
@@ -58,6 +72,10 @@ public class DataInitializer {
                 Role.ROLE_USER
         ));
 
+        return admin;
+    }
+
+    private void seedSubjectsAndTasks(User admin) {
         if (subjectRepository.count() > 0 || taskRepository.count() > 0) {
             return;
         }
@@ -151,6 +169,75 @@ public class DataInitializer {
         );
 
         taskRepository.saveAll(List.of(oopTask, aokTask, spTask, osTask, bnpTask, vpTask, nvdTask, dnickTask, emtTask));
+    }
+
+    private void seedQuizzes() {
+        if (questionRepository.count() > 0) {
+            return;
+        }
+
+        taskRepository.findAll().forEach(task -> {
+            if ("Наследување во Java".equals(task.getName())) {
+                questionRepository.saveAll(javaQuiz(task));
+            } else if ("Вежби за машински јазик".equals(task.getName())) {
+                questionRepository.saveAll(assemblyQuiz(task));
+            }
+        });
+    }
+
+    private List<Question> javaQuiz(Task task) {
+        return List.of(
+                question(task,
+                        "Што овозможува наследувањето во Java?",
+                        "Наследувањето овозможува повторна употреба на код и преиспишување на методи.",
+                        0,
+                        "Преиспишување на методи и повторна употреба на код",
+                        "Автоматско управување со меморија",
+                        "Повеќекратно наследување на класи"),
+                question(task,
+                        "Кој клучен збор се користи за наследување на класа?",
+                        null,
+                        1,
+                        "extends",
+                        "implements",
+                        "inherits"),
+                question(task,
+                        "Што е полиморфизам?",
+                        "Полиморфизмот дозволува истиот метод да се однесува различно во различни класи.",
+                        2,
+                        "Истиот метод да се однесува различно во различни класи",
+                        "Копирање на објекти",
+                        "Заклучување на нишки")
+        );
+    }
+
+    private List<Question> assemblyQuiz(Task task) {
+        return List.of(
+                question(task,
+                        "Што претставува регистарот во процесорот?",
+                        "Регистрите се мали, многу брзи локации за чување на податоци во процесорот.",
+                        0,
+                        "Мала брза меморија во процесорот",
+                        "Трајна меморија за фајлови",
+                        "Мрежен уред"),
+                question(task,
+                        "Што прави инструкцијата MOV?",
+                        "MOV преместува податоци од еден во друг регистар или мемориска локација.",
+                        1,
+                        "Преместува податоци",
+                        "Множи два броја",
+                        "Скока на адреса")
+        );
+    }
+
+    private Question question(Task task, String text, String explanation, int orderIndex,
+                              String correctOption, String... wrongOptions) {
+        Question question = new Question(task, text, explanation, orderIndex);
+        question.addOption(new QuestionOption(correctOption, true));
+        for (String wrongOption : wrongOptions) {
+            question.addOption(new QuestionOption(wrongOption, false));
+        }
+        return question;
     }
 
     private User createUserIfMissing(User user) {

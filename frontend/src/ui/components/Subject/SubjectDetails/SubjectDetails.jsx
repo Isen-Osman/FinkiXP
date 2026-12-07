@@ -1,7 +1,7 @@
 import React from 'react';
 import {useParams, useNavigate} from "react-router";
 import useSubjectDetails from "../../../../hooks/useSubjectDetails.js";
-import {FaGraduationCap, FaRegStar, FaBook, FaRegListAlt} from "react-icons/fa";
+import {FaGraduationCap, FaRegStar, FaBook, FaRegListAlt, FaCheckCircle} from "react-icons/fa";
 import {MdOutlineDescription} from "react-icons/md";
 import Breadcrumb from "../../Layout/Breadcrumb/Breadcrump.jsx";
 
@@ -105,6 +105,13 @@ const SubjectDetails = () => {
                                             }`}>
                                                 {task.difficulty}
                                             </span>
+                                            {task.completed && (
+                                                <span
+                                                    className="flex items-center gap-1 px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
+                                                    <FaCheckCircle/>
+                                                    Завршено
+                                                </span>
+                                            )}
                                         </div>
                                     </div>
                                 </div>
