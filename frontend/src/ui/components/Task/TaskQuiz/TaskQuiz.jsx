@@ -255,6 +255,16 @@ const TaskQuiz = () => {
                             Одговори на сите прашања за да ја завршиш задачата.
                         </p>
                     )}
+                    {Object.keys(answers).length > 0 && (
+                        <button
+                            type="button"
+                            onClick={() => setAnswers({})}
+                            className="flex items-center justify-center gap-2 px-8 py-3 mt-3 text-blue-700 bg-blue-50 border border-blue-200 rounded-full shadow transition-all duration-200 hover:bg-blue-100 text-base font-semibold w-full"
+                        >
+                            <FaArrowLeft/>
+                            Ресетирај одговори
+                        </button>
+                    )}
                 </div>
 
                 <style>{`

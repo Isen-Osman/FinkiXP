@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import {useNavigate} from "react-router";
-import {FaBook, FaRegStar, FaQuestionCircle} from 'react-icons/fa';
+import {FaBook, FaRegStar, FaQuestionCircle, FaCheckCircle} from 'react-icons/fa';
 import EditTaskDialog from "../EditTaskDialog/EditTaskDialog.jsx";
 import DeleteTaskDialog from "../DeleteTaskDialog/DeleteTaskDialog.jsx";
 import QuizDialog from "../QuizDialog/QuizDialog.jsx";
@@ -59,6 +59,12 @@ const TaskCard = ({task, onUpdate, onDelete, subjects}) => {
                     <div className="flex items-center gap-2 mb-2">
                         <FaBook className="text-blue-400 text-base"/>
                         <span className="text-xs text-blue-700 font-semibold truncate">{task.subject}</span>
+                        {task.completed && (
+                            <span className="ml-auto flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-700">
+                                <FaCheckCircle className="text-green-500"/>
+                                Завршено
+                            </span>
+                        )}
                     </div>
                     <h3 className="text-lg font-bold text-gray-900 mb-2 truncate drop-shadow-sm">
                         {task.name}
