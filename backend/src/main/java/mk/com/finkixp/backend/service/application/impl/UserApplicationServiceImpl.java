@@ -63,7 +63,10 @@ public class UserApplicationServiceImpl implements UserApplicationService {
 
     @Override
     public List<UserLevelDto> findTop10ByLevel() {
-        return userRepository.findTop10ByLevel();
+        return userRepository.findTop10ByOrderByLevelDescXpPointsDesc()
+                .stream()
+                .map(UserLevelDto::from)
+                .toList();
     }
 
 

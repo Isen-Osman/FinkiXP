@@ -1,10 +1,20 @@
 import React from 'react';
-import useLeaderboard from "../../../hooks/useLeaderboard.js";
-import { FaCrown, FaTrophy, FaMedal, FaFire, FaUserAlt } from "react-icons/fa";
+import useUserDetails from "../../../hooks/useUserDetails.js";
+import { FaCrown, FaTrophy, FaMedal, FaUserAlt } from "react-icons/fa";
 import { GiLaurelsTrophy, GiPodiumWinner } from "react-icons/gi";
 
-const Leaderboard = () => {
-    const {users, loading} = useLeaderboard();
+const formatXp = (user) => user.totalXp ?? user.xpPoints ?? 0;
+
+const formatName = (user) => [user.name, user.surname].filter(Boolean).join(' ') || user.username;
+
+const Leaderboard = ({users = [], loading = false}) => {
+    const currentUser = useUserDetails();
+
+    const currentIndex = users.findIndex((user) => user.username === currentUser.username);
+    const currentEntry = currentIndex >= 0 ? users[currentIndex] : null;
+    const xpToNext = currentIndex > 0
+        ? Math.max(0, formatXp(users[currentIndex - 1]) - formatXp(currentEntry) + 1)
+        : 0;
 
     const getRankIcon = (index) => {
         if (index === 0) return <FaCrown className="text-3xl text-yellow-400" />;
@@ -55,7 +65,7 @@ const Leaderboard = () => {
                             <GiLaurelsTrophy className="text-5xl text-purple-400" />
                             <span>Leaderboard</span>
                         </h1>
-                        <p className="text-gray-400">Top performers this week</p>
+                        <p className="text-gray-400">Најдобри играчи според вкупно XP</p>
                     </div>
 
                     {/* Podium for Top 3 */}
@@ -72,7 +82,8 @@ const Leaderboard = () => {
                                             <FaUserAlt className="text-2xl text-gray-300" />
                                         </div>
                                         <h3 className="text-lg font-bold text-white">{users[1].username}</h3>
-                                        <p className="text-sm text-gray-300">{users[1].xpPoints || 0} XP</p>
+                                        <p className="text-sm text-gray-300">{formatXp(users[1])} XP</p>
+                                        <p className="text-xs text-gray-400">Ниво {users[1].level}</p>
                                     </div>
                                 </div>
                             )}
@@ -88,7 +99,8 @@ const Leaderboard = () => {
                                             <FaUserAlt className="text-2xl text-yellow-400" />
                                         </div>
                                         <h3 className="text-xl font-bold text-white">{users[0].username}</h3>
-                                        <p className="text-sm text-yellow-200">{users[0].xpPoints || 0} XP</p>
+                                        <p className="text-sm text-yellow-200">{formatXp(users[0])} XP</p>
+                                        <p className="text-xs text-yellow-300/70">Ниво {users[0].level}</p>
                                     </div>
                                 </div>
                             )}
@@ -104,7 +116,8 @@ const Leaderboard = () => {
                                             <FaUserAlt className="text-2xl text-orange-400" />
                                         </div>
                                         <h3 className="text-lg font-bold text-white">{users[2].username}</h3>
-                                        <p className="text-sm text-orange-200">{users[2].xpPoints || 0} XP</p>
+                                        <p className="text-sm text-orange-200">{formatXp(users[2])} XP</p>
+                                        <p className="text-xs text-orange-300/70">Ниво {users[2].level}</p>
                                     </div>
                                 </div>
                             )}
@@ -139,7 +152,9 @@ const Leaderboard = () => {
                                             }`}>
                                                 {user.username}
                                             </h3>
-                                            <p className="text-xs text-gray-400">{user.email}</p>
+                                            <p className="text-xs text-gray-400">
+                                                {formatName(user)} · Ниво {user.level}
+                                            </p>
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-4">
@@ -149,7 +164,7 @@ const Leaderboard = () => {
                                                     index === 1 ? 'text-gray-300' :
                                                         index === 2 ? 'text-orange-400' : 'text-white'
                                             }`}>
-                                                {user.xpPoints || 0}
+                                                {formatXp(user)}
                                             </span>
                                             <span className="text-xs text-gray-400 block">XP</span>
                                         </div>
@@ -170,24 +185,35 @@ const Leaderboard = () => {
                         )}
                     </div>
 
-                    {/* Current User Position (mock) */}
-                    {users.length > 0 && (
+                    {/* Current User Position */}
+                    {currentEntry && (
                         <div className="mt-8 pt-6 border-t border-gray-700/50">
                             <div className="flex items-center justify-between p-4 bg-purple-900/30 rounded-lg border border-purple-500/30">
                                 <div className="flex items-center gap-4">
                                     <div className="w-10 h-10 rounded-full bg-purple-600 flex items-center justify-center">
-                                        <span className="text-lg font-bold">42</span>
+                                        <span className="text-lg font-bold text-white">{currentIndex + 1}</span>
                                     </div>
                                     <div className="flex flex-col gap-1">
-                                        <h3 className="text-lg font-semibold text-purple-300">Your Position</h3>
-                                        <p className="text-xs text-purple-400">+5 positions this week</p>
+                                        <h3 className="text-lg font-semibold text-purple-300">Твоја позиција</h3>
+                                        <p className="text-xs text-purple-400">
+                                            {currentIndex === 0
+                                                ? 'На врвот си!'
+                                                : `${xpToNext} XP до следното место`}
+                                        </p>
                                     </div>
                                 </div>
                                 <div className="text-right">
-                                    <span className="text-xl font-bold text-purple-300">1,245 XP</span>
-                                    <span className="text-xs text-purple-400 block">2,000 XP to next rank</span>
+                                    <span className="text-xl font-bold text-purple-300">{formatXp(currentEntry)} XP</span>
+                                    <span className="text-xs text-purple-400 block">Ниво {currentEntry.level}</span>
                                 </div>
                             </div>
+                        </div>
+                    )}
+                    {!currentEntry && currentUser.username && (
+                        <div className="mt-8 pt-6 border-t border-gray-700/50">
+                            <p className="text-center text-sm text-gray-400">
+                                Не си во топ 10. Реши уште задачи за да влезеш на листата.
+                            </p>
                         </div>
                     )}
                 </div>
