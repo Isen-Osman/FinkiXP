@@ -9,6 +9,7 @@ import mk.com.finkixp.backend.repository.UserRepository;
 import mk.com.finkixp.backend.repository.CompletedTaskRepository;
 import mk.com.finkixp.backend.service.domain.TaskService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -51,14 +52,15 @@ public class TaskServiceImpl implements TaskService {
     public Optional<Task> update(Long id, Task task) {
         return taskRepository.findById(id).map((existingTask) ->
         {
-            task.setSubject(existingTask.getSubject());
-            task.setDescription(existingTask.getDescription());
-            task.setCompleted(existingTask.isCompleted());
-            return taskRepository.save(task);
+            existingTask.setName(task.getName());
+            existingTask.setDescription(task.getDescription());
+            return taskRepository.save(existingTask);
         });
     }
 
 
+    @Override
+    @Transactional
     public Task completeTask(Long id, User user) {
         Task task = taskRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Task not found"));
@@ -81,17 +83,21 @@ public class TaskServiceImpl implements TaskService {
 
         // Ажурирај XP и Level на корисникот
         int currentXp = Optional.ofNullable(user.getXpPoints()).orElse(0);
-        int newXp = currentXp + task.getXp();
+        int xp = currentXp + task.getXp();
+        int level = user.getLevel();
 
-        user.setXpPoints(newXp);
-
-        int xpThreshold = user.getLevel() * 100;
-        if (newXp >= xpThreshold) {
-            user.setLevel(user.getLevel() + 1);
-            user.setXpPoints(newXp - xpThreshold);
+        while (xp >= level * 100) {
+            xp -= level * 100;
+            level++;
         }
 
+        user.setLevel(level);
+        user.setXpPoints(xp);
         userRepository.save(user);
+
+        task.setCompleted(true);
+        taskRepository.save(task);
+
         return task;
     }
 
