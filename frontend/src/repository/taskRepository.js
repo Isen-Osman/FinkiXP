@@ -24,6 +24,18 @@ const taskRepository = {
     },
     sort: async (sortOrder) => {
         return await axiosInstance.get(`/tasks/sorted?sort=${sortOrder}`);
+    },
+    getQuiz: async (id) => {
+        return await axiosInstance.get(`/tasks/${id}/quiz`);
+    },
+    getQuizForAdmin: async (id) => {
+        return await axiosInstance.get(`/tasks/${id}/quiz/manage`);
+    },
+    saveQuiz: async (id, questions) => {
+        return await axiosInstance.put(`/tasks/${id}/quiz`, questions);
+    },
+    submitQuiz: async (id, answers) => {
+        return await axiosInstance.post(`/tasks/${id}/quiz/submit`, {answers});
     }
 };
 

@@ -1,14 +1,16 @@
 import React, {useState} from 'react';
 import {useNavigate} from "react-router";
-import {FaBook, FaRegStar} from 'react-icons/fa';
+import {FaBook, FaRegStar, FaQuestionCircle} from 'react-icons/fa';
 import EditTaskDialog from "../EditTaskDialog/EditTaskDialog.jsx";
 import DeleteTaskDialog from "../DeleteTaskDialog/DeleteTaskDialog.jsx";
+import QuizDialog from "../QuizDialog/QuizDialog.jsx";
 import useUserDetails from "../../../../hooks/useUserDetails.js";
 
 const TaskCard = ({task, onUpdate, onDelete, subjects}) => {
     const navigate = useNavigate();
     const [EditTaskDialogOpen, setEditTaskDialogOpen] = useState(false);
     const [DeleteTaskDialogOpen, setDeleteTaskDialogOpen] = useState(false);
+    const [QuizDialogOpen, setQuizDialogOpen] = useState(false);
     const user = useUserDetails();
 
     const handleClick = (id) => {
@@ -72,6 +74,20 @@ const TaskCard = ({task, onUpdate, onDelete, subjects}) => {
                     </div>
                     {user.role === 'ROLE_ADMIN' && (
                         <div className={"flex justify-end pt-5"}>
+                            {/* Quiz button */}
+                            <button
+                                type="button"
+                                className="me-1 px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:bg-purple-500 hover:text-white focus:relative rounded-4xl hover:scale-110"
+                                aria-label="Quiz"
+                                title="Уреди квиз"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    setQuizDialogOpen(true);
+                                }}
+                            >
+                                <FaQuestionCircle className="size-6"/>
+                            </button>
+
                             {/* Edit button */}
                             <button
                                 type="button"
@@ -138,6 +154,11 @@ const TaskCard = ({task, onUpdate, onDelete, subjects}) => {
                 open={DeleteTaskDialogOpen}
                 onClose={() => setDeleteTaskDialogOpen(false)}
                 onDelete={onDelete}
+                task={task}
+            />
+            <QuizDialog
+                open={QuizDialogOpen}
+                onClose={() => setQuizDialogOpen(false)}
                 task={task}
             />
         </>
