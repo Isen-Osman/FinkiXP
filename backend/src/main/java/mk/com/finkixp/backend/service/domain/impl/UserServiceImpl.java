@@ -60,7 +60,7 @@ public class UserServiceImpl implements UserService {
         if (username == null || username.isEmpty() || password == null || password.isEmpty())
             throw new InvalidArgumentsException();
         User user = userRepository.findByUsername(username)
-                .orElse(null);
+                .orElseThrow(InvalidUserCredentialsException::new);
         if (!passwordEncoder.matches(password, user.getPassword()))
             throw new InvalidUserCredentialsException();
         return user;
