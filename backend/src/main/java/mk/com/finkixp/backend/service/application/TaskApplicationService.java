@@ -13,7 +13,11 @@ import java.util.Optional;
 public interface TaskApplicationService {
     List<DisplayTaskDto> findAllTasks();
 
+    List<DisplayTaskDto> findAllTasks(String username);
+
     Optional<DisplayTaskDto> findTaskById(Long id);
+
+    Optional<DisplayTaskDto> findTaskById(Long id, String username);
 
     Optional<DisplayTaskDto> update(Long id, CreateTaskDto createTaskDto);
 
@@ -23,9 +27,15 @@ public interface TaskApplicationService {
 
     List<DisplayTaskDto> findByDifficulty(Difficulty difficulty);
 
+    List<DisplayTaskDto> findByDifficulty(Difficulty difficulty, String username);
+
     List<DisplayTaskDto> findAllOrderByDifficultyAsc();
 
+    List<DisplayTaskDto> findAllOrderByDifficultyAsc(String username);
+
     List<DisplayTaskDto> findAllOrderByDifficultyDesc();
+
+    List<DisplayTaskDto> findAllOrderByDifficultyDesc(String username);
 
     DisplayTaskDto complete(Long id,User user);
 }

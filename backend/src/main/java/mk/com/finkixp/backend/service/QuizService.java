@@ -160,9 +160,6 @@ public class QuizService {
         user.setXpPoints(xp);
         userRepository.save(user);
 
-        task.setCompleted(true);
-        taskRepository.save(task);
-
         taskAttemptRepository.save(new TaskAttempt(
                 user, task, scorePercent, correctAnswers, totalQuestions, xpAwarded, LocalDateTime.now()
         ));

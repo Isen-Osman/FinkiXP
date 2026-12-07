@@ -10,7 +10,11 @@ import java.util.Optional;
 public interface SubjectApplicationService {
     List<DisplaySubjectDto> findAll();
 
+    List<DisplaySubjectDto> findAll(String username);
+
     Optional<DisplaySubjectDto> findById(Long id);
+
+    Optional<DisplaySubjectDto> findById(Long id, String username);
 
     Optional<DisplaySubjectDto> update(Long id, CreateSubjectDto createSubjectDto);
 

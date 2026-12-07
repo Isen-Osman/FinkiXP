@@ -7,22 +7,25 @@ import mk.com.finkixp.backend.model.domain.Task;
 import mk.com.finkixp.backend.model.domain.User;
 import mk.com.finkixp.backend.model.enums.Difficulty;
 import mk.com.finkixp.backend.service.application.TaskApplicationService;
+import mk.com.finkixp.backend.service.application.UserTaskProgressService;
 import mk.com.finkixp.backend.service.domain.TaskService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
 public class TaskApplicationServiceImpl implements TaskApplicationService {
 
     private final TaskService taskService;
+    private final UserTaskProgressService userTaskProgressService;
 
 
-    public TaskApplicationServiceImpl(TaskService taskService) {
+    public TaskApplicationServiceImpl(TaskService taskService, UserTaskProgressService userTaskProgressService) {
         this.taskService = taskService;
-
+        this.userTaskProgressService = userTaskProgressService;
     }
 
     @Override
@@ -31,8 +34,21 @@ public class TaskApplicationServiceImpl implements TaskApplicationService {
     }
 
     @Override
+    public List<DisplayTaskDto> findAllTasks(String username) {
+        Set<Long> completedTaskIds = userTaskProgressService.completedTaskIds(username);
+        return DisplayTaskDto.fromTasks(taskService.findAll(), completedTaskIds);
+    }
+
+    @Override
     public Optional<DisplayTaskDto> findTaskById(Long id) {
         return taskService.findById(id).map(DisplayTaskDto::fromUser);
+    }
+
+    @Override
+    public Optional<DisplayTaskDto> findTaskById(Long id, String username) {
+        Set<Long> completedTaskIds = userTaskProgressService.completedTaskIds(username);
+        return taskService.findById(id)
+                .map(task -> DisplayTaskDto.from(task, completedTaskIds.contains(task.getId())));
     }
 
     @Override
@@ -75,8 +91,20 @@ public class TaskApplicationServiceImpl implements TaskApplicationService {
     }
 
     @Override
+    public List<DisplayTaskDto> findByDifficulty(Difficulty difficulty, String username) {
+        Set<Long> completedTaskIds = userTaskProgressService.completedTaskIds(username);
+        return DisplayTaskDto.fromTasks(this.taskService.findByDifficulty(difficulty), completedTaskIds);
+    }
+
+    @Override
     public List<DisplayTaskDto> findAllOrderByDifficultyAsc() {
         return this.taskService.findAllOrderByDifficultyAsc().stream().map(DisplayTaskDto::fromUser).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<DisplayTaskDto> findAllOrderByDifficultyAsc(String username) {
+        Set<Long> completedTaskIds = userTaskProgressService.completedTaskIds(username);
+        return DisplayTaskDto.fromTasks(this.taskService.findAllOrderByDifficultyAsc(), completedTaskIds);
     }
 
     @Override
@@ -85,8 +113,15 @@ public class TaskApplicationServiceImpl implements TaskApplicationService {
     }
 
     @Override
+    public List<DisplayTaskDto> findAllOrderByDifficultyDesc(String username) {
+        Set<Long> completedTaskIds = userTaskProgressService.completedTaskIds(username);
+        return DisplayTaskDto.fromTasks(this.taskService.findAllOrderByDifficultyDesc(), completedTaskIds);
+    }
+
+    @Override
     public DisplayTaskDto complete(Long id, User user) {
-        return DisplayTaskDto.fromUser(this.taskService.completeTask(id,user));
+        Task task = this.taskService.completeTask(id, user);
+        return DisplayTaskDto.from(task, true);
     }
 
 

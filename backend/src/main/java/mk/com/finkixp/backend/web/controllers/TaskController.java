@@ -40,16 +40,18 @@ public class TaskController {
     }
 
     @GetMapping
-    public List<DisplayTaskDto> getTasks() {
-        return taskApplicationService.findAllTasks();
+    public List<DisplayTaskDto> getTasks(@AuthenticationPrincipal UserDetails userDetails) {
+        return taskApplicationService.findAllTasks(usernameOf(userDetails));
     }
 
 
     @GetMapping("/by-difficulty")
-    public ResponseEntity<List<DisplayTaskDto>> getTasksByDifficulty(@RequestParam String difficulty) {
+    public ResponseEntity<List<DisplayTaskDto>> getTasksByDifficulty(
+            @RequestParam String difficulty,
+            @AuthenticationPrincipal UserDetails userDetails) {
         try {
             Difficulty enumDifficulty = Difficulty.valueOf(difficulty.toUpperCase());
-            return ResponseEntity.ok(this.taskApplicationService.findByDifficulty(enumDifficulty));
+            return ResponseEntity.ok(this.taskApplicationService.findByDifficulty(enumDifficulty, usernameOf(userDetails)));
         } catch (IllegalArgumentException e) {
             System.out.println("Invalid difficulty value: " + difficulty);
             return ResponseEntity.badRequest().build();
@@ -57,8 +59,11 @@ public class TaskController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<DisplayTaskDto> findById(@PathVariable Long id) {
-        return taskApplicationService.findTaskById(id).map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<DisplayTaskDto> findById(@PathVariable Long id,
+                                                   @AuthenticationPrincipal UserDetails userDetails) {
+        return taskApplicationService.findTaskById(id, usernameOf(userDetails))
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @PutMapping("/edit/{id}")
@@ -103,18 +108,23 @@ public class TaskController {
 
 
     @GetMapping("/sorted")
-    public ResponseEntity<List<DisplayTaskDto>> getTasksSortedByDifficulty(@RequestParam SortOrder sort) {
+    public ResponseEntity<List<DisplayTaskDto>> getTasksSortedByDifficulty(
+            @RequestParam SortOrder sort,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        String username = usernameOf(userDetails);
         List<DisplayTaskDto> tasks;
 
         switch (sort) {
-            case EASY_FIRST -> tasks = taskApplicationService.findAllOrderByDifficultyAsc();
-            case HARD_FIRST -> tasks = taskApplicationService.findAllOrderByDifficultyDesc();
-            default -> tasks = taskApplicationService.findAllTasks();
+            case EASY_FIRST -> tasks = taskApplicationService.findAllOrderByDifficultyAsc(username);
+            case HARD_FIRST -> tasks = taskApplicationService.findAllOrderByDifficultyDesc(username);
+            default -> tasks = taskApplicationService.findAllTasks(username);
         }
 
         return ResponseEntity.ok(tasks);
     }
 
-
+    private String usernameOf(UserDetails userDetails) {
+        return userDetails != null ? userDetails.getUsername() : null;
+    }
 }
 
