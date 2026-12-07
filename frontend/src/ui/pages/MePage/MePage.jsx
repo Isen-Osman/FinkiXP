@@ -4,9 +4,11 @@ import {GiLevelEndFlag, GiSwordman, GiAchievement} from "react-icons/gi";
 import {RiSwordFill} from "react-icons/ri";
 import CountUp from "react-countup";
 import useUserDetails from "../../../hooks/useUserDetails.js";
+import useLeaderboard from "../../../hooks/useLeaderboard.js";
 
 const MePage = () => {
     const user = useUserDetails();
+    const {users: leaderboardUsers} = useLeaderboard();
 
     if (!user || !user.username) {
         return (
@@ -23,6 +25,13 @@ const MePage = () => {
             </div>
         );
     }
+
+    const rankIndex = leaderboardUsers.findIndex((entry) => entry.username === user.username);
+    const rank = rankIndex >= 0 ? rankIndex + 1 : null;
+    const myLeaderboardEntry = rankIndex >= 0 ? leaderboardUsers[rankIndex] : null;
+    const xpToNextRank = rankIndex > 0
+        ? Math.max(0, (leaderboardUsers[rankIndex - 1].totalXp ?? 0) - (myLeaderboardEntry.totalXp ?? 0) + 1)
+        : 0;
 
     // Mock achievements data
     const achievements = [
@@ -118,17 +127,20 @@ const MePage = () => {
                         <h3 className="text-lg font-semibold text-yellow-300 flex items-center gap-2 mb-4">
                             <FaTrophy className="text-yellow-400"/> Global Rank
                         </h3>
-                        <div className="text-3xl font-bold text-white mb-2">#1,245</div>
-                        <div className="flex items-center gap-2">
-                            <div className="flex-1 bg-gray-700 rounded-full h-2.5">
-                                <div className="bg-gradient-to-r from-yellow-500 to-amber-500 h-2.5 rounded-full"
-                                     style={{width: '65%'}}></div>
-                            </div>
-                            <span className="text-xs text-gray-400">Top 15%</span>
-                        </div>
-                        <p className="text-xs text-gray-400 mt-2">
-                            +32 positions this week
+                        <div className="text-3xl font-bold text-white mb-2">{rank ? `#${rank}` : '—'}</div>
+                        <p className="text-xs text-gray-400 mb-2">
+                            {myLeaderboardEntry
+                                ? `${myLeaderboardEntry.totalXp} XP · Ниво ${myLeaderboardEntry.level}`
+                                : 'Не си во топ 10.'}
                         </p>
+                        {rank === 1 && (
+                            <p className="text-xs text-gray-400">Најдобар си на листата!</p>
+                        )}
+                        {rank && rank > 1 && (
+                            <p className="text-xs text-gray-400">
+                                {xpToNextRank} XP до следното место
+                            </p>
+                        )}
                     </div>
                 </div>
 
